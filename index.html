@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Impuestos Pro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-bg: #ecfdf5;
+            --success-border: #10b981;
+            --error-bg: #fef2f2;
+            --error-border: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .calculator-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: #e0e7ff;
+            color: var(--primary);
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            margin-bottom: 12px;
+        }
+
+        .header h1 {
+            color: var(--text-main);
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper i {
+            position: absolute;
+            left: 14px;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px 12px 40px;
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 15px;
+            color: var(--text-main);
+            background: #f8fafc;
+            transition: all 0.2s ease;
+        }
+
+        select {
+            appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2064748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 16px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        }
+
+        .btn-submit {
+            margin-top: 10px;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* Área de Resultados */
+        .result-container {
+            margin-top: 24px;
+            display: none;
+            border-radius: 16px;
+            padding: 20px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-container.success {
+            display: block;
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+        }
+
+        .result-container.error {
+            display: block;
+            background: var(--error-bg);
+            border: 1px solid var(--error-border);
+            color: #991b1b;
+            font-weight: 500;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .result-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #065f46;
+            letter-spacing: 0.5px;
+        }
+
+        .total-amount {
+            font-size: 28px;
+            font-weight: 800;
+            color: #065f46;
+            margin-bottom: 16px;
+        }
+
+        .breakdown {
+            border-top: 1px dashed #a7f3d0;
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #047857;
+        }
+
+        .breakdown-row span.label {
+            color: #065f46;
+        }
+
+        /* Información Extra */
+        .info-card {
+            margin-top: 20px;
+            padding: 14px 16px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .info-card i {
+            color: var(--primary);
+            font-size: 18px;
+            margin-top: 2px;
+        }
+
+        .info-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .info-card strong {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-card">
+        <div class="header">
+            <div class="header-icon">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <h1>Calculadora de Impuestos</h1>
+            <p>Calcula tu salario neto estimado de forma rápida</p>
+        </div>
+
+        <div class="form-grid">
+            <div class="input-group">
+                <label for="salarioBase"><i class="fa-solid fa-money-bill-wave"></i> Salario Base ($)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                    <input type="number" id="salarioBase" placeholder="1000.00" step="0.01">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="montoBonificacion"><i class="fa-solid fa-gift"></i> Monto Bonificación ($)</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-dollar-sign"></i>
+                    <input type="number" id="montoBonificacion" placeholder="200.00" step="0.01">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="codigoPais"><i class="fa-solid fa-globe"></i> País de Residencia</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <select id="codigoPais">
+                        <option value="SV">🇸🇻 El Salvador</option>
+                        <option value="GT">🇬🇹 Guatemala</option>
+                        <option value="HN">🇭🇳 Honduras</option>
+                        <option value="NI">🇳🇮 Nicaragua</option>
+                        <option value="CR">🇨🇷 Costa Rica</option>
+                        <option value="PA">🇵🇦 Panamá</option>
+                        <option value="MX">🇲🇽 México</option>
+                        <option value="US">🇺🇸 Estados Unidos</option>
+                        <option value="OTRO">🌍 Otro</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="btn-submit" onclick="manejarCalculo()">
+                <i class="fa-solid fa-calculator"></i> Calcular Salario Neto
+            </button>
+        </div>
+
+        <div class="result-container" id="resultadoContainer">
+            <!-- El contenido dinámico se inyectará mediante JS -->
+        </div>
+
+        <div class="info-card">
+            <i class="fa-solid fa-circle-info"></i>
+            <p>
+                <strong>Reglas aplicadas:</strong><br>
+                • Deducción del <strong>15%</strong> sobre la bonificación.<br>
+                • En <strong>El Salvador</strong> aplica una cuota fija de <strong>+$13.00</strong>.
+            </p>
+        </div>
+    </div>
+
+    <script src="CalculadoraImpuestos.js"></script>
+</body>
+</html>
